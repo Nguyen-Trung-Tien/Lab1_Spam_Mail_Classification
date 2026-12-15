@@ -1,0 +1,19 @@
+Error_Type,True_Label,Pred_Label,length,exclamation_count,currency_count,text
+False Negative (Spam -> Ham),1,0,152,2,0,Babe: U want me dont u baby! Im nasty and have a thing 4 filthyguys. Fancy a rude time with a sexy bitch. How about we go slo n hard! Txt XXX SLO(4msgs)
+False Negative (Spam -> Ham),1,0,147,0,0,Dear Voucher Holder 2 claim your 1st class airport lounge passes when using Your holiday voucher call 08704439680. When booking quote 1st class x 2
+False Negative (Spam -> Ham),1,0,146,0,0,"In The Simpsons Movie released in July 2007 name the band that died at the start of the film? A-Green Day, B-Blue Day, C-Red Day. (Send A, B or C)"
+False Negative (Spam -> Ham),1,0,141,0,0,Burger King - Wanna play footy at a top stadium? Get 2 Burger King before 1st Sept and go Large or Super with Coca-Cola and walk out a winner
+False Negative (Spam -> Ham),1,0,111,0,0,You will recieve your tone within the next 24hrs. For Terms and conditions please see Channel U Teletext Pg 750
+False Negative (Spam -> Ham),1,0,90,1,0,Want explicit SEX in 30 secs? Ring 02073162414 now! Costs 20p/min Gsex POBOX 2667 WC1N 3XX
+False Negative (Spam -> Ham),1,0,72,0,0,Missed call alert. These numbers called but left no message. 07008009200
+False Negative (Spam -> Ham),1,0,70,2,0,"Latest News! Police station toilet stolen, cops have nothing to go on!"
+False Negative (Spam -> Ham),1,0,69,0,0,Check Out Choose Your Babe Videos @ sms.shsex.netUN fgkslpoPW fgkslpo
+False Negative (Spam -> Ham),1,0,65,1,0,Want explicit SEX in 30 secs? Ring 02073162414 now! Costs 20p/min
+False Negative (Spam -> Ham),1,0,33,0,0,88066 FROM 88066 LOST 3POUND HELP
+False Negative (Spam -> Ham),1,0,18,0,0,ringtoneking 84484
+False Positive (Ham -> Spam),0,1,247,0,0,"Plz note: if anyone calling from a mobile Co. &amp; asks u to type # &lt;#&gt;  or # &lt;#&gt; . Do not do so. Disconnect the call,coz it iz an attempt of 'terrorist' to make use of the sim card no. Itz confirmd by nokia n motorola n has been verified by CNN IBN."
+False Positive (Ham -> Spam),0,1,232,0,0,Any chance you might have had with me evaporated as soon as you violated my privacy by stealing my phone number from your employer's paperwork. Not cool at all. Please do not contact me again or I will report you to your supervisor.
+False Positive (Ham -> Spam),0,1,159,0,0,"Please protect yourself from e-threats. SIB never asks for sensitive information like Passwords,ATM/SMS PIN thru email. Never share your password with anybody."
+False Positive (Ham -> Spam),0,1,118,0,0,I (Career Tel) have added u as a contact on INDYAROCKS.COM to send FREE SMS. To remove from phonebook - sms NO to  &lt;#&gt;
+False Positive (Ham -> Spam),0,1,32,0,0,Are you free now?can i call now?
+False Positive (Ham -> Spam),0,1,23,0,0,K k:) sms chat with me.
