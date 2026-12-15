@@ -43,8 +43,12 @@ Lab1/
 └── requirements.txt                        # Danh sách thư viện Python cần thiết
 ```
 
-## 3. Dữ liệu & Tiền xử lý
-- **Dữ liệu gốc:** `5,572` dòng (`label`, `message`).
+## 3. Giới thiệu bộ dữ liệu & Tiền xử lý
+- **Tên & Nguồn gốc:** Bộ dữ liệu **SMS Spam Collection** (UCI Machine Learning Repository / Kaggle), lưu tại `data/spam_emails.csv`, gồm các tin nhắn SMS tiếng Anh thực tế.
+- **Cấu trúc cột:**
+  - `label`: Nhãn gốc dạng chuỗi (`ham` = tin nhắn hợp lệ, `spam` = tin nhắn quảng cáo/lừa đảo/trúng thưởng), được chuẩn hóa về `0` (Ham) và `1` (Spam).
+  - `message`: Nội dung văn bản ngắn tiếng Anh (thường chứa từ viết tắt, ký hiệu tiền tệ `$`, `£`, `€` và thực thể HTML như `&amp;`).
+- **Quy mô & Phạm vi:** `5,572` dòng thô; tập dữ liệu chỉ có nội dung tin nhắn ngắn nên không bao gồm metadata của email như `Sender`, `Recipient`, `Subject` hay `Attachments`.
 - **Làm sạch (Bước 1):** Loại bỏ `403` dòng trùng lặp/NaN $\rightarrow$ còn `5,169` mẫu duy nhất (`4,516` Ham, `653` Spam).
 - **Chia tập chống Data Leakage (Bước 2):** `train_test_split(test_size=0.2, random_state=42, stratify=label)` $\rightarrow$ `4,135` Train / `1,034` Test.
 
