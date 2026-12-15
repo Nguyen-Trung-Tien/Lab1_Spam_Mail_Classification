@@ -1,0 +1,30 @@
+# Môi trường & Biến môi trường nhạy cảm (No secrets)
+.env
+.env.*
+kaggle.json
+*.key
+*.pem
+
+# File model nhị phân nặng (không đẩy lên GitHub)
+models/*.pkl
+models/*.joblib
+*.pkl
+*.joblib
+
+# Python cache & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Hệ điều hành & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
