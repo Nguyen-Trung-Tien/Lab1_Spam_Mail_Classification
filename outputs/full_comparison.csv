@@ -1,0 +1,8 @@
+Model,Owner,Best_Params,CV_F1,Test_Accuracy,Test_Precision,Test_Recall,Test_F1,Fit_Time_s,Predict_Time_ms
+Logistic Regression,Person A,"{""C"": 10.0, ""class_weight"": null}",0.9671,0.9873,0.9806,0.9778,0.9792,0.952,182.03
+Linear SVM,Person A,"{""C"": 1.0, ""class_weight"": ""balanced""}",0.9701,0.9848,0.9673,0.9834,0.9753,1.072,205.55
+Random Forest,Person B,"{""class_weight"": ""balanced_subsample"", ""max_depth"": null, ""n_estimators"": 100}",0.9702,0.9839,0.9777,0.9695,0.9736,3.163,236.56
+Naive Bayes (MultinomialNB),Person B,"{""alpha"": 0.1, ""fit_prior"": false}",0.9602,0.9806,0.9643,0.9723,0.9683,1.09,203.79
+Gradient Boosting,Person B,"{""learning_rate"": 0.1, ""max_depth"": 5, ""n_estimators"": 150, ""subsample"": 1.0}",0.9517,0.9806,0.9829,0.9529,0.9677,17.978,222.57
+Decision Tree,Person B,"{""class_weight"": null, ""max_depth"": 20, ""min_samples_leaf"": 1}",0.8949,0.9484,0.919,0.9114,0.9152,1.491,188.15
+KNN,Person A,"{""metric"": ""cosine"", ""n_neighbors"": 3, ""weights"": ""distance""}",0.8109,0.8808,0.75,0.9141,0.824,0.964,377.57

@@ -1,0 +1,5 @@
+Model,TN,FP,FN,TP,False_Alarm_Ham_Pct,Spam_Detect_Pct
+Naive Bayes (MultinomialNB),809,13,10,351,1.58,97.23
+Decision Tree,793,29,32,329,3.53,91.14
+Random Forest,814,8,11,350,0.97,96.95
+Gradient Boosting,816,6,17,344,0.73,95.29

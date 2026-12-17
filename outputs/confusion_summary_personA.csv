@@ -1,0 +1,4 @@
+Model,TN,FP,FN,TP,False_Alarm_Ham_Pct,Spam_Detect_Pct
+Logistic Regression,815,7,8,353,0.85,97.78
+Linear SVM,810,12,6,355,1.46,98.34
+KNN,712,110,31,330,13.38,91.41

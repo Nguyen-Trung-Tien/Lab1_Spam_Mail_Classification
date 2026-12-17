@@ -1,0 +1,3 @@
+Variant,CV_F1,Test_Precision,Test_Recall,Test_F1
+Baseline LinearSVC (TF-IDF only),0.972,0.9643,0.9723,0.9683
+Full Pipeline LinearSVC (TF-IDF + 4 Numeric),0.9701,0.9673,0.9834,0.9753
