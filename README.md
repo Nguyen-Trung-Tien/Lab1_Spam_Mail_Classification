@@ -1,42 +1,61 @@
-# Classifying Spam Emails — Person A (3 Models)
+# Classifying Spam Emails — Apache SpamAssassin Corpus (7 Models)
 
-Dự án phân loại tin nhắn/email rác (Spam vs Ham) tuân thủ quy trình 7 bước chuẩn chống rò rỉ dữ liệu (Data Leakage), sử dụng bộ dữ liệu **SMS Spam Collection** và được tổ chức theo cấu trúc GitHub chuẩn để phối hợp nhóm (Person A: 3 mô hình & Person B: 4 mô hình).
+Dự án phân loại email rác (**Spam vs Ham**) tuân thủ quy trình 7 bước chuẩn chống rò rỉ dữ liệu (**Data Leakage**), sử dụng bộ dữ liệu **Apache SpamAssassin Public Corpus** và đánh giá toàn diện **7 mô hình học máy** theo cấu trúc phối hợp nhóm (**Person A**: 3 mô hình tuyến tính/khoảng cách & **Person B**: 4 mô hình xác suất/cây/ensemble).
 
 ---
 
 ## 1. Giới thiệu bài toán
-Phân loại tự động tin nhắn/email đầu vào thành 2 lớp:
-- `0` (**Ham / Not Spam**): Tin nhắn hợp lệ.
-- `1` (**Spam**): Tin nhắn quảng cáo, lừa đảo, khuyến mãi hoặc trúng thưởng.
+Phân loại tự động email đầu vào (gồm `Subject`, `Body` và cấu trúc HTML chuẩn RFC/MIME) thành 2 lớp:
+- `0` (**Ham / Not Spam**): Email hợp lệ (email trao đổi thông thường, mailing list kỹ thuật, bản tin nhiều HTML trong `hard_ham`).
+- `1` (**Spam**): Email quảng cáo, lừa đảo, trúng thưởng, tiếp thị tài chính/thuốc/phần mềm.
 
-Do dữ liệu mất cân bằng lớp (`87.38%` Ham so với `12.62%` Spam), hệ thống ưu tiên tối ưu chỉ số **F1-score** thay vì chỉ nhìn vào Accuracy.
+Do dữ liệu mất cân bằng lớp vừa (`69.46%` Ham so với `30.54%` Spam, tỷ lệ `2.27 : 1`), hệ thống ưu tiên tối ưu chỉ số **F1-score** (`GridSearchCV(scoring='f1')`) thay vì chỉ nhìn vào Accuracy, đồng thời theo dõi sự đánh đổi giữa **Precision** (tránh chặn nhầm email hợp lệ) và **Recall** (tránh bỏ lọt spam).
 
 ## 2. Cấu trúc thư mục dự án
 ```text
 Lab1/
 ├── data/
-│   └── spam_emails.csv                     # Dữ liệu gốc (5,572 dòng -> 5,169 mẫu duy nhất)
+│   └── spamassassin/                       # 5 gói nén .tar.bz2 gốc (6,046 email -> 5,914 duy nhất)
+│       ├── 20030228_easy_ham.tar.bz2       # 2,500 email Ham
+│       ├── 20030228_easy_ham_2.tar.bz2     # 1,400 email Ham
+│       ├── 20030228_hard_ham.tar.bz2       # 250 email Ham khó (nhiều HTML/newsletter)
+│       ├── 20030228_spam.tar.bz2           # 500 email Spam
+│       └── 20050311_spam_2.tar.bz2         # 1,396 email Spam
 ├── docs/
 │   └── DESIGN.md                           # Tài liệu Define (7 mục) & Design (7 mục)
-├── models/                                 # Chứa 3 model .pkl của Person A sau khi train (được .gitignore)
+├── models/                                 # Chứa 7 model .pkl đã huấn luyện (được .gitignore)
 │   ├── Logistic_Regression_PersonA.pkl
 │   ├── Linear_SVM_PersonA.pkl
-│   └── KNN_PersonA.pkl
+│   ├── KNN_PersonA.pkl
+│   ├── Naive_Bayes_MultinomialNB_PersonB.pkl
+│   ├── Decision_Tree_PersonB.pkl
+│   ├── Random_Forest_PersonB.pkl
+│   └── Gradient_Boosting_PersonB.pkl
 ├── notebooks/
-│   └── PersonA_Spam.ipynb                  # Notebook 7 bước hoàn chỉnh của Person A
+│   └── Email Spam.ipynb                    # Notebook 7 bước hoàn chỉnh (7 mô hình)
 ├── outputs/
-│   ├── eda_train.png                       # Biểu đồ EDA trên tập Train (4 biểu đồ)
-│   ├── top_spam_words.png                  # Biểu đồ cột ngang Top 15 từ khóa Spam (Train)
+│   ├── eda_imbalance_and_distributions.png # Tỷ lệ lớp & phân phối length, word_count (Train)
+│   ├── eda_behavioral_rates.png            # Tỷ lệ chứa !, tiền tệ ($,£,€), thẻ HTML (Train)
+│   ├── eda_vocab_and_top_words.png         # Giảm nhiễu từ vựng & Top 15 từ khóa Ham/Spam
+│   ├── eda_wordcloud_ham_spam.png          # WordCloud Ham vs Spam (Train)
 │   ├── confusion_matrices_personA.png      # 3 Confusion Matrix Heatmap (Person A)
-│   ├── model_evaluation_personA.png        # Grouped Bar Chart & Precision-Recall Curve
-│   ├── ablation_comparison.png             # Biểu đồ so sánh Ablation (TF-IDF only vs Full)
+│   ├── model_evaluation_personA.png        # Grouped Bar Chart & Precision-Recall Curve (Person A)
+│   ├── ablation_comparison.png             # So sánh Ablation (TF-IDF only vs Full Pipeline)
+│   ├── confusion_matrices_personB.png      # 4 Confusion Matrix Heatmap (Person B)
+│   ├── model_evaluation_personB.png        # Grouped Bar Chart & Precision-Recall Curve (Person B)
+│   ├── feature_importance_personB.png      # Top 15 Feature Importance (Random Forest & Gradient Boosting)
+│   ├── full_comparison_7_models.png        # Xếp hạng Test F1 & Precision-Recall của 7 mô hình
 │   ├── results_A.csv                       # Bảng kết quả đánh giá 3 mô hình Person A
+│   ├── results_B.csv                       # Bảng kết quả đánh giá 4 mô hình Person B
+│   ├── full_comparison.csv                 # Bảng tổng hợp xếp hạng 7 mô hình
 │   ├── ablation_personA.csv                # Kết quả kiểm chứng Ablation (LinearSVC)
-│   ├── confusion_summary_personA.csv       # Tổng hợp TN, FP, FN, TP & tỷ lệ phát hiện
-│   └── error_analysis_personA.csv          # Danh sách 18 mẫu dự đoán sai (6 FP, 12 FN)
+│   ├── confusion_summary_personA.csv       # Tổng hợp TN, FP, FN, TP (Person A)
+│   ├── confusion_summary_personB.csv       # Tổng hợp TN, FP, FN, TP (Person B)
+│   ├── error_analysis_personA.csv          # Danh sách 15 mẫu dự đoán sai của Logistic Regression
+│   └── error_analysis_personB.csv          # Danh sách 19 mẫu dự đoán sai của Random Forest
 ├── src/
 │   ├── __init__.py
-│   └── features.py                         # Module trích xuất đặc trưng & 2 Preprocessors dùng chung
+│   └── features.py                         # Module trích xuất đặc trưng cơ bản (bản gốc 3 đặc trưng)
 ├── .gitignore                              # Chặn đẩy models/*.pkl, .env, __pycache__/
 ├── AI_USAGE.md                             # Báo cáo minh bạch quá trình sử dụng AI
 ├── README.md                               # Báo cáo tổng kết dự án
@@ -44,42 +63,60 @@ Lab1/
 ```
 
 ## 3. Giới thiệu bộ dữ liệu & Tiền xử lý
-- **Tên & Nguồn gốc:** Bộ dữ liệu **SMS Spam Collection** (UCI Machine Learning Repository / Kaggle), lưu tại `data/spam_emails.csv`, gồm các tin nhắn SMS tiếng Anh thực tế.
-- **Cấu trúc cột:**
-  - `label`: Nhãn gốc dạng chuỗi (`ham` = tin nhắn hợp lệ, `spam` = tin nhắn quảng cáo/lừa đảo/trúng thưởng), được chuẩn hóa về `0` (Ham) và `1` (Spam).
-  - `message`: Nội dung văn bản ngắn tiếng Anh (thường chứa từ viết tắt, ký hiệu tiền tệ `$`, `£`, `€` và thực thể HTML như `&amp;`).
-- **Quy mô & Phạm vi:** `5,572` dòng thô; tập dữ liệu chỉ có nội dung tin nhắn ngắn nên không bao gồm metadata của email như `Sender`, `Recipient`, `Subject` hay `Attachments`.
-- **Làm sạch (Bước 1):** Loại bỏ `403` dòng trùng lặp/NaN $\rightarrow$ còn `5,169` mẫu duy nhất (`4,516` Ham, `653` Spam).
-- **Chia tập chống Data Leakage (Bước 2):** `train_test_split(test_size=0.2, random_state=42, stratify=label)` $\rightarrow$ `4,135` Train / `1,034` Test.
+- **Tên & Nguồn gốc:** Bộ dữ liệu **Apache SpamAssassin Public Corpus**, lưu tại `data/spamassassin/` dưới dạng 5 file nén `.tar.bz2`.
+- **Phân tích cấu trúc email RFC/MIME (Bước 1):**
+  - Bỏ qua các file chỉ mục `cmds` và các phần đính kèm (`Content-Disposition: attachment`).
+  - Giải mã tiêu đề `Subject` chuẩn MIME sang Unicode và trích xuất `Body` (ưu tiên `text/plain`, fallback sang `text/html` nếu `plain` ngắn hơn `100` ký tự hoặc rỗng).
+  - Giữ lại nội dung `text = Subject + "\n" + Body` (vẫn giữ thẻ HTML để Bước 4 đếm `html_tag_count`), đồng thời tạo khóa `visible_key` (đã loại HTML/script/style) để lọc rỗng và lọc trùng.
+- **Làm sạch (Bước 1):** Từ `6,046` email gốc (`2,500` `easy_ham`, `1,400` `easy_ham_2`, `250` `hard_ham`, `500` `spam`, `1,396` `spam_2`), loại bỏ `132` email rỗng/trùng nội dung $\rightarrow$ còn lại **`5,914` email duy nhất** (`4,108` Ham `69.46%` | `1,806` Spam `30.54%`).
+- **Chia tập chống Data Leakage (Bước 2):** `train_test_split(test_size=0.2, random_state=42, stratify=df['label'])` $\rightarrow$ **`4,731` Train** (`30.54%` Spam) / **`1,183` Test** (`30.52%` Spam).
 
-## 4. Khám phá dữ liệu (EDA trên tập Train)
-Phân tích trên `4,135` mẫu Train (biểu đồ lưu tại `outputs/eda_train.png`):
+## 4. Khám phá dữ liệu (EDA trên tập Train — 4,731 mẫu)
+- **Phân bố lớp:** `3,286` Ham (`69.46%`) vs `1,445` Spam (`30.54%`), `Imbalance Ratio = 2.27 : 1`, Baseline Accuracy (đoán toàn Ham) = `69.46%`.
+- **Thống kê độ dài & độ lệch phải cực mạnh:**
 
-| Nhãn | Số lượng | Tỷ lệ | `length` (mean / median / max) | `exclamation_count` (mean / max) | `currency_count` (mean / max) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Ham (0)** | 3,613 | 87.38% | 70.621 / 52.0 / 910 | 0.183 / 11 | 0.006 / 3 |
-| **Spam (1)** | 522 | 12.62% | 137.734 / 148.0 / 223 | 0.693 / 5 | 0.427 / 3 |
+| Nhãn | `length` (mean / median / iqr / skew / max) | `word_count` (mean / median / iqr / skew / max) |
+| :--- | :---: | :---: |
+| **Ham (0)** | 1,796.80 / 961.5 / 1,068.5 / 18.70 / 163,495 | 300.65 / 161.0 / 181.75 / 17.33 / 24,737 |
+| **Spam (1)** | 2,049.05 / 1,025.0 / 1,139.0 / 8.90 / 72,640 | 334.14 / 166.0 / 189.00 / 8.99 / 11,829 |
 
-- **Top từ khóa Spam nổi bật (Train):** `free` (154), `ur` (105), `txt` (104), `text` (91), `mobile` (89), `stop` (86), `reply` (82), `claim` (72), `www` (70), `prize` (65).
+- **Tín hiệu hành vi tách biệt rõ giữa Ham và Spam:**
 
-![EDA trên tập Train](outputs/eda_train.png)
+| Nhãn | Có dấu `!` (%) | Có tiền tệ `$, £, €` (%) | Có thẻ HTML (%) |
+| :--- | :---: | :---: | :---: |
+| **Ham (0)** | 33.41% | 11.90% | 31.38% |
+| **Spam (1)** | **78.89%** | **41.18%** | **54.46%** |
 
-![Top 15 từ khóa Spam trên tập Train](outputs/top_spam_words.png)
+- **Giảm nhiễu từ vựng:** Từ vựng thô (`166,660` token) $\rightarrow$ sau `strip_html_text` + làm sạch còn `56,554` token sạch (**giảm `66.07%` nhiễu**).
+- **Ma trận đầu vào `ColumnTransformer`:** `(4731, 3004)` kiểu `csr_matrix`, độ thưa `Sparsity = 97.50%`, trung bình `73.2` token/email.
 
-## 5. Kỹ thuật Đặc trưng (Feature Engineering — `src/features.py`)
-- **Trích xuất độc lập từng dòng (`extract_features`):**
-  - Giải mã HTML entities (`&amp;`, `&lt;`, `&gt;`) bằng `html.unescape()`.
-  - 3 đặc trưng số: `length`, `exclamation_count`, `currency_count` (`r'[\$£€]'`).
-  - Văn bản sạch `clean_text`: chữ thường, bỏ thẻ HTML, giữ chữ cái/số và `!`, `$`, `£`.
-- **Bộ tiền xử lý (`ColumnTransformer` — `build_preprocessor_std`):**
-  - Nhánh số (`length`, `exclamation_count`, `currency_count`): `SimpleImputer(strategy='median')` $\rightarrow$ `FunctionTransformer(np.log1p)` $\rightarrow$ `RobustScaler()`.
-  - Nhánh văn bản (`clean_text`): `TfidfVectorizer(stop_words='english', max_features=3000)`.
+![Phân phối lớp & Độ dài trên tập Train](outputs/eda_imbalance_and_distributions.png)
 
-## 6. Mô hình & Tinh chỉnh siêu tham số (Person A - 3 Models)
-Tối ưu hóa bằng `GridSearchCV(cv=5, scoring='f1', n_jobs=-1)` chỉ trên tập Train:
-- **Logistic Regression (`preprocessor_std`):** `C ∈ [0.1, 1.0, 10.0]`, `class_weight ∈ [None, 'balanced']`.
-- **Linear SVM (`LinearSVC(dual='auto', max_iter=3000, random_state=42)`):** `C ∈ [0.1, 1.0, 10.0]`, `class_weight ∈ [None, 'balanced']`.
-- **KNN (`preprocessor_std`):** `n_neighbors ∈ [3, 5, 7, 11]`, `metric ∈ ['cosine', 'manhattan']`, `weights ∈ ['uniform', 'distance']`.
+![Tỷ lệ tín hiệu hành vi trên tập Train](outputs/eda_behavioral_rates.png)
+
+![Giảm nhiễu từ vựng & Top 15 từ khóa Ham vs Spam](outputs/eda_vocab_and_top_words.png)
+
+## 5. Kỹ thuật Đặc trưng (Feature Engineering — trong `Email Spam.ipynb`)
+- **Trích xuất độc lập từng email (`extract_features`):**
+  - Đếm số thẻ HTML (`<[a-zA-Z][^>]*>`) trước khi bóc HTML $\rightarrow$ `html_tag_count`.
+  - Bóc bỏ `<script>`, `<style>`, thẻ HTML bằng `BeautifulSoup` và giải mã HTML entities (`html.unescape`) $\rightarrow$ `visible_text`.
+  - Trích xuất 3 đặc trưng số còn lại trên `visible_text`: `length`, `exclamation_count`, `currency_count` (`r'[\$£€]'`).
+  - Tạo `clean_text`: viết thường, giữ `a-z0-9\s`, chuẩn hóa khoảng trắng.
+- **Hai bộ tiền xử lý (`ColumnTransformer`):**
+  - `build_preprocessor_std` (dùng cho Logistic Regression, Linear SVM, KNN, Decision Tree, Random Forest, Gradient Boosting): nhánh số dùng `SimpleImputer(median)` $\rightarrow$ `log1p` $\rightarrow$ `RobustScaler()`; nhánh chữ dùng `TfidfVectorizer(stop_words='english', max_features=3000)`.
+  - `build_preprocessor_nb` (dùng riêng cho `MultinomialNB`): thay `RobustScaler()` bằng `MinMaxScaler()` để đảm bảo đặc trưng số $\ge 0$.
+
+## 6. Mô hình & Tinh chỉnh siêu tham số (7 Models)
+Tất cả 7 mô hình đều được tinh chỉnh bằng `GridSearchCV(cv=5, scoring='f1', n_jobs=-1)` chỉ trên tập Train (`4,731` mẫu):
+- **Person A (Linear & Distance-based):**
+  - `Logistic Regression`: `C ∈ [0.1, 1.0, 10.0]`, `class_weight ∈ [None, 'balanced']`.
+  - `Linear SVM (LinearSVC(dual='auto', max_iter=5000, random_state=42))`: `C ∈ [0.1, 1.0, 10.0]`, `class_weight ∈ [None, 'balanced']`.
+  - `KNN (KNeighborsClassifier)`: `n_neighbors ∈ [3, 5, 7, 11]`, `metric ∈ ['cosine', 'manhattan']`, `weights ∈ ['uniform', 'distance']`.
+- **Person B (Probabilistic & Tree/Ensemble):**
+  - `Naive Bayes (MultinomialNB)`: `alpha ∈ [0.05, 0.1, 0.5, 1.0]`, `fit_prior ∈ [True, False]`.
+  - `Decision Tree`: `max_depth ∈ [10, 20, 30, None]`, `min_samples_leaf ∈ [1, 2, 5]`, `class_weight ∈ [None, 'balanced']`.
+  - `Random Forest`: `n_estimators ∈ [100, 200]`, `max_depth ∈ [None, 30]`, `class_weight ∈ ['balanced', 'balanced_subsample']`.
+  - `Gradient Boosting`: `n_estimators ∈ [100, 150]`, `learning_rate ∈ [0.05, 0.1]`, `max_depth ∈ [3, 5]`, `subsample ∈ [0.8, 1.0]`.
 
 ## 7. Hướng dẫn cài đặt & chạy thực nghiệm
 ```bash
@@ -87,56 +124,61 @@ Tối ưu hóa bằng `GridSearchCV(cv=5, scoring='f1', n_jobs=-1)` chỉ trên 
 pip install -r requirements.txt
 
 # 2. Chạy toàn bộ notebook từ đầu đến cuối
-python -m jupyter nbconvert --to notebook --execute --inplace notebooks/PersonA_Spam.ipynb
+python -m jupyter nbconvert --to notebook --execute --inplace "notebooks/Email Spam.ipynb"
 ```
 
 ## 8. Kết quả thực nghiệm & Kiểm chứng Ablation
 
-### 8.1. Bảng kết quả trên 1,034 mẫu Test (`outputs/results_A.csv`)
+### 8.1. Bảng xếp hạng 7 mô hình trên 1,183 mẫu Test (`outputs/full_comparison.csv`)
 
-| Model | Owner | Best_Params | CV_F1 | Test_Accuracy | Test_Precision | Test_Recall | Test_F1 |
-| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Logistic Regression** | Person A | `{"C": 10.0, "class_weight": "balanced"}` | 0.9311 | **0.9826** | 0.9520 | **0.9084** | **0.9297** |
-| **Linear SVM** | Person A | `{"C": 1.0, "class_weight": null}` | **0.9434** | **0.9826** | **0.9748** | 0.8855 | 0.9280 |
-| **KNN** | Person A | `{"metric": "cosine", "n_neighbors": 3, "weights": "distance"}` | 0.8257 | 0.9613 | 0.9596 | 0.7252 | 0.8261 |
-| *(Chờ cập nhật từ `results_B.csv`)* | Person B | — | — | — | — | — | — |
+| Model | Owner | Best_Params | CV_F1 | Test_Accuracy | Test_Precision | Test_Recall | Test_F1 | Fit_Time_s | Predict_Time_ms |
+| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Logistic Regression** | Person A | `{"C": 10.0, "class_weight": null}` | 0.9671 | **0.9873** | 0.9806 | 0.9778 | **0.9792** | **0.952** | **182.03** |
+| **Linear SVM** | Person A | `{"C": 1.0, "class_weight": "balanced"}` | 0.9701 | 0.9848 | 0.9673 | **0.9834** | 0.9753 | 1.072 | 205.55 |
+| **Random Forest** | Person B | `{"class_weight": "balanced_subsample", "max_depth": null, "n_estimators": 100}` | **0.9702** | 0.9839 | 0.9777 | 0.9695 | 0.9736 | 3.163 | 236.56 |
+| **Naive Bayes (MultinomialNB)** | Person B | `{"alpha": 0.1, "fit_prior": false}` | 0.9602 | 0.9806 | 0.9643 | 0.9723 | 0.9683 | 1.090 | 203.79 |
+| **Gradient Boosting** | Person B | `{"learning_rate": 0.1, "max_depth": 5, "n_estimators": 150, "subsample": 1.0}` | 0.9517 | 0.9806 | **0.9829** | 0.9529 | 0.9677 | 17.978 | 222.57 |
+| **Decision Tree** | Person B | `{"class_weight": null, "max_depth": 20, "min_samples_leaf": 1}` | 0.8949 | 0.9484 | 0.9190 | 0.9114 | 0.9152 | 1.491 | 188.15 |
+| **KNN** | Person A | `{"metric": "cosine", "n_neighbors": 3, "weights": "distance"}` | 0.8109 | 0.8808 | 0.7500 | 0.9141 | 0.8240 | 0.964 | 377.57 |
 
-### 8.2. Tổng hợp Confusion Matrix (`outputs/confusion_summary_personA.csv`)
+### 8.2. Tổng hợp Confusion Matrix (`outputs/confusion_summary_personA.csv` & `confusion_summary_personB.csv`)
 
-| Model | TN | FP | FN | TP | False_Alarm_Rate_Ham_Pct | Spam_Detection_Rate_Pct |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Logistic Regression** | 897 | 6 | **12** | **119** | 0.66% | **90.84%** |
-| **Linear SVM** | **900** | **3** | 15 | 116 | **0.33%** | 88.55% |
-| **KNN** | 899 | 4 | 36 | 95 | 0.44% | 72.52% |
+| Model | Owner | TN | FP | FN | TP | False_Alarm_Ham_Pct | Spam_Detect_Pct |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Logistic Regression** | Person A | 815 | 7 | 8 | 353 | 0.85% | 97.78% |
+| **Linear SVM** | Person A | 810 | 12 | **6** | **355** | 1.46% | **98.34%** |
+| **KNN** | Person A | 712 | 110 | 31 | 330 | 13.38% | 91.41% |
+| **Random Forest** | Person B | 814 | 8 | 11 | 350 | 0.97% | 96.95% |
+| **Naive Bayes (MultinomialNB)** | Person B | 809 | 13 | 10 | 351 | 1.58% | 97.23% |
+| **Gradient Boosting** | Person B | **816** | **6** | 17 | 344 | **0.73%** | 95.29% |
+| **Decision Tree** | Person B | 793 | 29 | 32 | 329 | 3.53% | 91.14% |
 
-![Confusion Matrices Person A](outputs/confusion_matrices_personA.png)
+![So sánh 7 mô hình](outputs/full_comparison_7_models.png)
 
-![So sánh chỉ số & Precision-Recall Curve Person A](outputs/model_evaluation_personA.png)
+![Top 15 Feature Importance Person B](outputs/feature_importance_personB.png)
 
 ### 8.3. Kiểm chứng Ablation trên Linear SVM (`outputs/ablation_personA.csv`)
 
 | Variant | CV_F1 | Test_Precision | Test_Recall | Test_F1 |
 | :--- | :---: | :---: | :---: | :---: |
-| `Baseline LinearSVC (TF-IDF only)` | 0.9252 | **0.9826** | 0.8626 | 0.9187 |
-| `Full Pipeline LinearSVC (TF-IDF + 3 Numeric)` | **0.9434** | 0.9748 | **0.8855** | **0.9280** |
+| `Baseline LinearSVC (TF-IDF only)` | **0.9720** | 0.9643 | 0.9723 | 0.9683 |
+| `Full Pipeline LinearSVC (TF-IDF + 4 Numeric)` | 0.9701 | **0.9673** | **0.9834** | **0.9753** |
 
-> Việc bổ sung 3 đặc trưng số (`length`, `exclamation_count`, `currency_count`) giúp tăng **+0.0093 Test F1** và **+0.0182 CV F1**, cải thiện rõ rệt khả năng phát hiện Spam (Recall tăng từ `86.26%` lên `88.55%`).
+> Việc bổ sung 4 đặc trưng số hành vi (`length`, `exclamation_count`, `currency_count`, `html_tag_count`) giúp tăng **+0.0070 Test F1** (`0.9683` $\rightarrow$ `0.9753`) và tăng khả năng phát hiện Spam (`Test_Recall` từ `97.23%` lên `98.34%`).
 
 ![So sánh Ablation trên Linear SVM](outputs/ablation_comparison.png)
 
 ## 9. Phân tích lỗi (Error Analysis) & Hạn chế
-Dựa trên file `outputs/error_analysis_personA.csv` trích xuất toàn bộ **18 mẫu dự đoán sai** của mô hình tốt nhất (**Logistic Regression** trên 1,034 mẫu Test: `TN=897, FP=6, FN=12, TP=119`):
-- **False Positive (6 mẫu Ham bị nhận nhầm là Spam — tỷ lệ `0.66%`):**
-  - Tin nhắn giao tiếp bình thường nhưng trùng từ khóa quảng cáo: `"Are you free now?can i call now?"` (`free`, `call`).
-  - Tin nhắn cảnh báo bảo mật ngân hàng/hệ thống có chứa nhiều từ khóa nhạy cảm: `"Please protect yourself from e-threats. SIB never asks for sensitive information like Passwords,ATM/SMS PIN thru email..."` (`SMS`, `PIN`, `email`, `Passwords`).
-  - Tin nhắn thông báo dịch vụ có tên miền và từ `"FREE"`: `"I (Career Tel) have added u as a contact on INDYAROCKS.COM to send FREE SMS..."`.
-- **False Negative (12 mẫu Spam bị bỏ lọt thành Ham — tỷ lệ `9.16%`):**
-  - Tin nhắn quá ngắn, viết liền không dùng ký hiệu tiền tệ chuẩn (`£`/`$`): `"88066 FROM 88066 LOST 3POUND HELP"` (`length=33`, `currency_count=0`), `"ringtoneking 84484"` (`length=18`).
-  - Tin nhắn quảng cáo/khảo sát ngữ cảnh tự nhiên, không có `!` hay tiền tệ: `"Burger King - Wanna play footy at a top stadium? Get 2 Burger King before 1st Sept..."` (`exclamation_count=0`, `currency_count=0`).
-- **Hạn chế dữ liệu SMS ngắn:** Tập dữ liệu nguồn là tin nhắn SMS tiếng Anh ngắn, thiếu thông tin ngữ cảnh của email thực tế (như `Sender`, `Recipient`, `Subject`, tệp đính kèm hoặc cấu trúc HTML đầy đủ).
+- **Person A — `Logistic Regression` (`outputs/error_analysis_personA.csv`, tổng `15` lỗi trên `1,183` Test):**
+  - `7` **False Positive** (`0.85%` Ham bị nhận nhầm thành Spam) và `8` **False Negative** (`2.22%` Spam bị bỏ lọt).
+  - Phân bố theo tập con gốc: `{'spam': 5, 'hard_ham': 5, 'spam_2': 3, 'easy_ham_2': 1, 'easy_ham': 1}` — `hard_ham` chiếm `5/7` ca báo nhầm vì bản tin hợp lệ chứa nhiều thẻ HTML và từ ngữ quảng bá giống Spam.
+- **Person B — `Random Forest` (`outputs/error_analysis_personB.csv`, tổng `19` lỗi trên `1,183` Test):**
+  - `8` **False Positive** (`0.97%`) và `11` **False Negative** (`3.05%`).
+  - Phân bố theo tập con gốc: `{'hard_ham': 7, 'spam_2': 6, 'spam': 5, 'easy_ham': 1}`.
+- **Hạn chế dữ liệu:** Corpus tiếng Anh giai đoạn 2002–2005 nên từ vựng mang tính lịch sử (ví dụ nhiều từ khóa mailing list như `linux`, `listinfo` ở Ham), và phần phân tích hiện tại chỉ dùng `Subject + Body` (chưa khai thác header gửi/nhận như `From`, `Received`, `SPF/DKIM`).
 
 ## 10. Kiểm thử suy luận (Deployment Demo)
-Hàm `classify_new_email(text)` sử dụng `Logistic_Regression_PersonA.pkl` phân loại chính xác cả 3 mẫu thử:
-1. `"CONGRATULATIONS! You won $1000 &amp; a FREE iPhone! Click here to claim NOW!!!"` $\rightarrow$ **SPAM** (`len=74, !=5, currency=1`)
-2. `"URGENT! Your mobile number has won £2,000 cash prize! Text WIN to 87121 &amp; claim today!"` $\rightarrow$ **SPAM** (`len=86, !=3, currency=1`)
-3. `"Hi team, please find attached the meeting notes &amp; agenda for tomorrow at 10 AM."` $\rightarrow$ **HAM (Not Spam)** (`len=79, !=0, currency=0`)
+Hàm `classify_new_email(raw_email)` sử dụng mô hình vô địch **`Logistic Regression` (`Logistic_Regression_PersonA.pkl`)** trên 3 email mẫu:
+1. `"Subject: CONGRATULATIONS! Claim your $5,000 cash reward NOW!!!\n<html><body><p>Click <a href='http://promo.example'>here</a> to claim your FREE bonus today!!!</p></body></html>"` $\rightarrow$ **SPAM** (`len=107, !=7, currency=1, html_tags=4`)
+2. `"Subject: Cheap software & meds - 80% OFF!\nLimited offer! Order today for only $29.99!!"` $\rightarrow$ **SPAM** (`len=86, !=4, currency=1, html_tags=0`)
+3. `"Subject: Re: Weekly ML Lab Review Meeting\n<html><body><p>Hi team, please check the attached agenda for Friday 2 PM in Room 302. Thanks!</p></body></html>"` $\rightarrow$ **SPAM** (`len=120, !=1, currency=0, html_tags=3`) — *ghi nhận thực tế mô hình bị nhạy với email ngắn có HTML + dấu `!` (tương tự hiện tượng báo nhầm ở nhóm `hard_ham`)*.
