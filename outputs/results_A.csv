@@ -1,4 +1,0 @@
-Model,Owner,Best_Params,CV_F1,Test_Accuracy,Test_Precision,Test_Recall,Test_F1
-Logistic Regression,Person A,"{""C"": 10.0, ""class_weight"": ""balanced""}",0.9311,0.9826,0.952,0.9084,0.9297
-Linear SVM,Person A,"{""C"": 1.0, ""class_weight"": null}",0.9434,0.9826,0.9748,0.8855,0.928
-KNN,Person A,"{""metric"": ""cosine"", ""n_neighbors"": 3, ""weights"": ""distance""}",0.8257,0.9613,0.9596,0.7252,0.8261
